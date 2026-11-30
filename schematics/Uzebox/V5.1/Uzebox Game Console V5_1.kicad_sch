@@ -18031,8 +18031,8 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "18pF"
-			(at 353.568 157.353 90)
+		(property "Value" "27pF 5%"
+			(at 357.886 156.972 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
