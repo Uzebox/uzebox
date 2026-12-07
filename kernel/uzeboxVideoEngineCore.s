@@ -498,7 +498,9 @@ no_render:
 	call VideoModeVsync	
 
 	;process music (music, envelopes, etc)
+#if SOUND_MIXER != MIXER_TYPE_NULL
 	call process_music
+#endif
 	clr r1
 
 	;process user post callback

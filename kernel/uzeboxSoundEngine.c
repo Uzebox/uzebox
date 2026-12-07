@@ -24,6 +24,8 @@
 #include <avr/pgmspace.h>
 #include "uzebox.h"
 
+#if (NO_CHANNELS == 0)
+
 #ifndef NO_CHAN_EXPRESSION
 	#define NO_CHAN_EXPRESSION 0
 #endif
@@ -1379,3 +1381,5 @@ u8 GetMasterVolume(){
 bool IsSongPlaying(){
 	return playSong;
 }
+
+#endif // NO_CHANNELS == 0

@@ -35,6 +35,7 @@
 	* Kernel data structures
 	*/
 
+	#if (NO_CHANNELS == 0)
 	struct MixerWaveChannelStruct
 	{
 		unsigned char volume;			//(0-255)
@@ -90,6 +91,8 @@
 	extern void SetMixerNote(unsigned char channel,unsigned char note);//,int volume);
 	extern void SetMixerVolume(unsigned char channel,unsigned char volume);
 
+	#endif // NO_CHANNELS == 0
+
 	typedef void (*VsyncCallBackFunc)(void);
 	typedef void (*HsyncCallBackFunc)(void);
 #if (PATCH_RAM_SOURCE != 0)
@@ -100,6 +103,7 @@
 	extern u8 ram_waves[];
 #endif
 
+	#if (NO_CHANNELS == 0)
 	#define TRACK_FLAGS_SLIDING		8
 	#define TRACK_FLAGS_ALLOCATED	16
 	#define TRACK_FLAGS_PLAYING		32
@@ -155,9 +159,6 @@
 
 	typedef void (*PatchCommand)(Track* track, char value);
 
-	extern unsigned char mix_buf[];
-	extern volatile unsigned char *mix_pos;
-	extern volatile unsigned char mix_bank;
 	extern unsigned char tr4_barrel_lo;
 	extern unsigned char tr4_barrel_hi;
 	extern unsigned char tr4_params;
@@ -165,6 +166,14 @@
 	extern struct MixerStruct mixer;		//low level sound mixer
 	extern Track tracks[CHANNELS];			//music player tracks
 	extern void ProcessMusic(void);
+
+	#endif // NO_CHANNELS == 0
+
+	#if SOUND_MIXER != MIXER_TYPE_CUSTOM && SOUND_MIXER != MIXER_TYPE_NULL
+	extern unsigned char mix_buf[];
+	extern volatile unsigned char *mix_pos;
+	extern volatile unsigned char mix_bank;
+	#endif
 
 	extern volatile u8 uart_rx_buf_start;
 	extern volatile u8 uart_rx_buf_end;

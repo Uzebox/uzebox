@@ -30,18 +30,24 @@
 .global update_sound_buffer_2
 .global update_sound_buffer_fast
 .global process_music
+#if (NO_CHANNELS == 0)
 .global waves
+#endif
 .global mix_pos
 .global mix_buf
 .global mix_bank
+#if (NO_CHANNELS == 0)
 .global tr4_barrel_lo
 .global tr4_barrel_hi
 .global tr4_params
+#endif
 .global sound_enabled
 .global update_sound
 
 //Public variables
+#if (NO_CHANNELS == 0)
 .global mixer
+#endif
 
 
 
@@ -67,6 +73,7 @@ mix_block:	  .space 1
 
 sound_enabled:.space 1
 
+#if (NO_CHANNELS == 0)
 //struct MixerStruct -> soundEngine.h
 mixer:
 mixerStruct:
@@ -117,6 +124,8 @@ tr3_pos_hi:		 .space 1
 #endif
 
 
+#endif // NO_CHANNELS == 0
+
 .section .text
 
 ;**********************
@@ -127,7 +136,7 @@ process_music:
 
 	//call update_sound
 	
-#if ENABLE_MIXER==1
+#if (ENABLE_MIXER == 1) && (NO_CHANNELS == 0)
 	lds ZL,sound_enabled
 	sbrc ZL,0
  	call ProcessMusic
@@ -154,7 +163,7 @@ end_set_bank:
 	sts mix_block,r18	
 
 
-#if ENABLE_MIXER==1
+#if (ENABLE_MIXER == 1) && (NO_CHANNELS == 0)
 
 	lds ZL,sound_enabled
 	sbrs ZL,0

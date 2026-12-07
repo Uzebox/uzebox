@@ -47,12 +47,16 @@ char EepromBlockExistsInternal(unsigned int blockId, u16* eepromAddr, u8* nextFr
 extern unsigned char sync_phase;
 extern unsigned char sync_pulse;
 extern unsigned char sync_flags;
+#if (NO_CHANNELS == 0)
 extern Track tracks[CHANNELS];
+#endif
 extern volatile unsigned int joypad1_status_lo,joypad2_status_lo;
 extern volatile unsigned int joypad1_status_hi,joypad2_status_hi;
 extern unsigned char render_lines_count;
 extern unsigned char first_render_line;
+#if SOUND_MIXER != MIXER_TYPE_NULL
 extern unsigned char sound_enabled;
+#endif
 
 #if SNES_MOUSE == 1
 	bool snesMouseEnabled=false;
@@ -132,7 +136,11 @@ const u16 io_table[] PROGMEM ={
 
 	io_set(DDRC,0xff), 		//video dac
 
+	#if SOUND_MIXER == MIXER_TYPE_NULL
+	io_set(DDRD,   (1 << PD6) | (1 << PD4) | (1 << PD1)), // Chip Select, LED, UART TX
+	#else
 	io_set(DDRD,   (1 << PD7) | (1 << PD6) | (1 << PD4) | (1 << PD1)), // Audio-out, Chip Select, LED, UART TX
+	#endif
 	io_set(PORTD,  (1 << PD6) | (1 << PD4) | (1 << PD5) | (1 << PD3) | (1 << PD2) | (1 << PD0)), // Set CS high, LED on, pull-up for all inputs (PD3, PD2 are buttons)
 
 	//setup port A for joypads
@@ -163,10 +171,12 @@ const u16 io_table[] PROGMEM ={
 	io_set(OCR0A,0), //divide main clock by 2
 	io_set(TCCR0B,(1<<CS00)), //enable timer, no pre-scaler
 
+#if SOUND_MIXER != MIXER_TYPE_NULL
 	//set sound PWM on TIMER2
 	io_set(TCCR2A,(1<<COM2A1)+(1<<WGM21)+(1<<WGM20)), //Fast PWM	
 	io_set(OCR2A,0), //duty cycle (amplitude)
 	io_set(TCCR2B,(1<<CS20)),  //enable timer, no pre-scaler	
+#endif
 	
 	io_set(DDRB,   (1 << SYNC_PIN) | (1 << VIDEOCE_PIN) | (1 << PB3) | (1 << PB7) | (1 << PB5)), // 4FSC, SCK, MOSI
 	io_set(PORTB,  (1 << SYNC_PIN) | (1 << VIDEOCE_PIN) | (1 << PB6) | (1 << PB2) | (1 << PB1)), // Set sync & chip enable line to hi, MISO and unused pins pull-up
@@ -183,7 +193,9 @@ const u16 io_table[] PROGMEM ={
 
 
 void Initialize(void){
+	#if (NO_CHANNELS == 0)
 	int i;
+	#endif
 
 	cli();
 
@@ -212,7 +224,7 @@ void Initialize(void){
 		mix_bank=0;
 	#endif
 
-	#if MIXER_CHAN4_TYPE == 0
+	#if (NO_CHANNELS == 0) && (MIXER_CHAN4_TYPE == 0)
 		//initialize LFSR		
 		tr4_barrel_lo=1;
 		tr4_barrel_hi=1;		
@@ -228,10 +240,13 @@ void Initialize(void){
 		snesMouseEnabled=false;
 	#endif
 
+	#if (NO_CHANNELS == 0)
 	//silence all sound channels
 	for(i=0;i<CHANNELS;i++){
 		mixer.channels.all[i].volume=0;
 	}
+
+	#endif
 
 	//set sync parameters. starts at odd field, in pre-eq pulses, line 1, vsync flag cleared
 	sync_phase=0;
@@ -244,7 +259,12 @@ void Initialize(void){
 
 	joypad1_status_hi=0;
 	joypad2_status_hi=0;
+	#if SOUND_MIXER != MIXER_TYPE_NULL
 	sound_enabled=1;
+	#endif
+	#if SOUND_MIXER == MIXER_TYPE_CUSTOM
+	InitCustomMixer();
+	#endif
 
 	InitializeVideoMode();
 
