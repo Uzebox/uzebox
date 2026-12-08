@@ -91,6 +91,7 @@
 	/*
 	 * Sound Engine functions
 	 */	
+	#if (NO_CHANNELS == 0)
 	extern void SetMasterVolume(unsigned char vol);		//global player volume
 	extern   u8 GetMasterVolume();
 	extern void TriggerNote(unsigned char channel,unsigned char patch,unsigned char note,unsigned char volume);
@@ -117,11 +118,15 @@
 	#endif
 	extern void ResumeSong();
 	extern void InitMusicPlayer(const struct PatchStruct *patchPointersParam);
-	extern void EnableSoundEngine();
-	extern void DisableSoundEngine();
 	extern void SetSongSpeed(u8 speed);
 	extern	 u8 GetSongSpeed();
 	extern bool IsSongPlaying();
+	#endif // NO_CHANNELS == 0
+	#if SOUND_MIXER == MIXER_TYPE_CUSTOM
+	extern void InitCustomMixer(void);
+	#endif
+	extern void EnableSoundEngine();
+	extern void DisableSoundEngine();
 
 	#ifndef NO_PC_TREMOLO
 		#define	NO_PC_TREMOLO	0

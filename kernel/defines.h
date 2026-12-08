@@ -84,6 +84,8 @@
 	
 	#define MIXER_TYPE_VSYNC 	0
 	#define MIXER_TYPE_INLINE	1
+	#define MIXER_TYPE_CUSTOM	2
+	#define MIXER_TYPE_NULL		3
 
 	#define MIDI	0
 	#define MOD	1
@@ -297,7 +299,7 @@
 	#ifndef ENABLE_MIXER
 		#define ENABLE_MIXER 1
 	#endif
-		
+
 	/*
 	 * Define the ammount of memory to allocate
 	 * for ramtiles 
@@ -335,15 +337,47 @@
 	#endif
 
 	/*
-	 * Determines the type of audio mixer to use. Currently two mixer are available:
+	 * Determines the audio backend to use:
 	 * 
 	 * MIXER_TYPE_VSYNC  (0)	Mixes 262 samples during each VSYNC. Requires a 524 RAM buffer. (Default)
+	 * MIXER_TYPE_CUSTOM (2)	Application-owned backend, storage and initialization.
+	 * MIXER_TYPE_NULL   (3)	Video sync timing only: no audio state, PWM or music.
+	 *                       Requires INTRO_LOGO=0; does not poll the UART.
 	 * MIXER_TYPE_INLINE (1)	Mixes 1 sample each HSYNC. Does not require a RAM buffer. 
 	 *							Note: Video modes 2 and 3 with scrolling don't have enough free cycles
 	 *						    during HBLANK to use this mixer. 
 	 */
 	#ifndef SOUND_MIXER
 		#define SOUND_MIXER MIXER_TYPE_VSYNC
+	#endif
+
+	/* MIXER_TYPE_CUSTOM includes an application-owned assembly backend instead
+	 * of a stock mixer. It owns all storage and exports InitCustomMixer
+	 * (C ABI, called with interrupts disabled), sound_enabled, process_music,
+	 * update_sound, and any audio entry points used by the selected video mode.
+	 * It must preserve the kernel sync/register ABI (including phase-specific
+	 * VSYNC pulse timing) and declare its actual AUDIO_OUT_HSYNC_CYCLES for
+	 * scanline scheduling. No stock PCM buffer is declared, allocated or
+	 * initialized on this path.
+	 */
+	#ifndef CUSTOM_MIXER_FILE
+		#define CUSTOM_MIXER_FILE "soundMixerCustom.s"
+	#endif
+
+	/* Remove the stock synth/music state and API. The VSYNC backend still
+	 * owns its normal PCM buffer; a custom backend owns its own storage.
+	 * ENABLE_MIXER=0 alone retains the legacy stock channel ABI.
+	 * Set INTRO_LOGO=0 when removing the stock music engine.
+	 * The null backend requires NO_CHANNELS=1. Custom backends default to 1;
+	 * override a custom backend with NO_CHANNELS=0
+	 * only if the backend implements the stock channel ABI.
+	 */
+	#ifndef NO_CHANNELS
+		#if SOUND_MIXER == MIXER_TYPE_CUSTOM || SOUND_MIXER == MIXER_TYPE_NULL
+			#define NO_CHANNELS 1
+		#else
+			#define NO_CHANNELS 0
+		#endif
 	#endif
 
 	/*
@@ -467,6 +501,18 @@
 	#define PATCH_END		0xff
 
 
+	#if SOUND_MIXER == MIXER_TYPE_NULL && NO_CHANNELS == 0
+		#error MIXER_TYPE_NULL requires NO_CHANNELS=1.
+	#endif
+
+	#if NO_CHANNELS && INTRO_LOGO != 0
+		#error NO_CHANNELS requires INTRO_LOGO=0; the built-in intro uses the stock music engine.
+	#endif
+
+	#if NO_CHANNELS && SOUND_MIXER == MIXER_TYPE_INLINE
+		#error NO_CHANNELS requires the VSYNC PCM output path or an application-supplied mixer.
+	#endif
+
 	#if SOUND_MIXER == MIXER_TYPE_INLINE
 		#define WAVE_CHANNELS		3
 		#define NOISE_CHANNELS		1
@@ -504,6 +550,7 @@
 		#endif
 	#else
 
+		#if (NO_CHANNELS == 0)
 		#if MIXER_CHAN4_TYPE == 0
 			#define WAVE_CHANNELS 3
 			#define NOISE_CHANNELS 1
@@ -516,9 +563,24 @@
 		
 		#define CHANNELS WAVE_CHANNELS+NOISE_CHANNELS+PCM_CHANNELS
 		#define CHANNEL_STRUCT_SIZE 6
+		#else
+			#define WAVE_CHANNELS 0
+			#define NOISE_CHANNELS 0
+			#define PCM_CHANNELS 0
+			#define CHANNELS 0
+			#define CHANNEL_STRUCT_SIZE 0
+		#endif
 
-		#define AUDIO_OUT_HSYNC_CYCLES 135
-		#define AUDIO_OUT_VSYNC_CYCLES 68
+		#if SOUND_MIXER == MIXER_TYPE_CUSTOM
+			#ifndef AUDIO_OUT_HSYNC_CYCLES
+				#error MIXER_TYPE_CUSTOM requires AUDIO_OUT_HSYNC_CYCLES.
+			#endif
+		#elif SOUND_MIXER == MIXER_TYPE_VSYNC || SOUND_MIXER == MIXER_TYPE_NULL
+			#define AUDIO_OUT_HSYNC_CYCLES 135
+			#define AUDIO_OUT_VSYNC_CYCLES 68
+		#else
+			#error Invalid SOUND_MIXER type.
+		#endif
 
 	#endif
 

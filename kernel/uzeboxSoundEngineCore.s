@@ -21,14 +21,18 @@
 #include <avr/io.h>
 #include <defines.h>
 
+#if SOUND_MIXER != MIXER_TYPE_NULL
 .global InitSoundPort
-.global steptable
+#endif
 .global EnableSoundEngine
 .global DisableSoundEngine
+#if (NO_CHANNELS == 0)
+.global steptable
 .global SetMixerNote
 .global SetMixerVolume
 .global SetMixerWave
 .global SetMixerNoiseParams
+#endif
 
 ;Assembly delay macro for 0 to 1275 (old:767) cycles
 ;Parameters: reg=Registerto use in inner loop (will be destroyed)
@@ -65,7 +69,11 @@
 .endm 
 
 
-#if SOUND_MIXER == MIXER_TYPE_INLINE
+#if SOUND_MIXER == MIXER_TYPE_NULL
+	#include "soundMixerNull.s"
+#elif SOUND_MIXER == MIXER_TYPE_CUSTOM
+	#include CUSTOM_MIXER_FILE
+#elif SOUND_MIXER == MIXER_TYPE_INLINE
 	#include "soundMixerInline.s"
 #else
 	#include "soundMixerVsync.s"
@@ -73,6 +81,7 @@
 
 .section .text
 
+#if (NO_CHANNELS == 0)
 ;**********************
 ; SET NOTE
 ;(C-call compatible)
@@ -218,14 +227,18 @@ SetMixerVolume:
 	ret
 
 
+#endif // NO_CHANNELS == 0
+
 ;*****************************
 ; Enabled the sound engine (mixed and player).
 ; C-callable
 ;*****************************
 .section .text.EnableSoundEngine
 EnableSoundEngine:	
+#if SOUND_MIXER != MIXER_TYPE_NULL
 	ldi r24,1
 	sts sound_enabled,r24
+#endif
 	ret
 
 ;*****************************
@@ -235,8 +248,10 @@ EnableSoundEngine:
 ;*****************************
 .section .text.DisableSoundEngine
 DisableSoundEngine:	
+#if SOUND_MIXER != MIXER_TYPE_NULL
 	ldi r24,0
 	sts sound_enabled,r24
+#endif
 	ret
 
 /*
@@ -268,6 +283,7 @@ init_snd_loop:
 	ret 
 */
 
+#if (NO_CHANNELS == 0)
 .section .text.steptable
 steptable:
 #include "data/steptable.inc"
@@ -278,6 +294,8 @@ steptable:
 waves:
 	#include MIXER_WAVES
 #endif
+
+#endif // NO_CHANNELS == 0
 
 .section .text
 
