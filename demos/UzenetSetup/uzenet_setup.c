@@ -45,7 +45,7 @@ void configure(char* ssid,char* password){
 	int resp;
 	printf_P(PSTR("Configuring Uzenet module...\r\n"));
 
-	resp=wifi_Init(&uzenetsetup_wifiCallback,false);
+	resp=wifi_Init(UART_DEF_BAUD,&uzenetsetup_wifiCallback,false);
 	switch(resp){
 		case WIFI_ERR_IP:
 			printf_P(PSTR("Cannot obtain IP. Configuring access point..."));

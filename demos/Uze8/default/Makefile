@@ -12,7 +12,7 @@ INFO=../gameinfo.properties
 
 ## Kernel settings
 KERNEL_DIR = ../../../kernel
-KERNEL_OPTIONS  = -DVIDEO_MODE=12 -DINTRO_LOGO=0 -DENABLE_MIXER=1 -DSOUND_MIXER=1
+KERNEL_OPTIONS  = -DVIDEO_MODE=12 -DINTRO_LOGO=0 -DENABLE_MIXER=1 -DSOUND_MIXER=1 -DPF_USE_DIR=1
 
 ## Options common to compile, link and assembly rules
 COMMON = -mmcu=$(MCU)
@@ -45,7 +45,7 @@ HEX_EEPROM_FLAGS += --change-section-lma .eeprom=0 --no-change-warnings
 
 
 ## Objects that must be built in order to link
-OBJECTS = uzeboxVideoEngineCore.o uzeboxCore.o uzeboxSoundEngine.o uzeboxSoundEngineCore.o uzeboxVideoEngine.o mmc.o pff.o $(GAME).o 
+OBJECTS = uzeboxVideoEngineCore.o uzeboxCore.o uzeboxSoundEngine.o uzeboxSoundEngineCore.o uzeboxVideoEngine.o diskio.o pff.o $(GAME).o 
 
 ## Objects explicitly added by the user
 LINKONLYOBJECTS = 
@@ -72,7 +72,7 @@ uzeboxSoundEngine.o: $(KERNEL_DIR)/uzeboxSoundEngine.c
 uzeboxVideoEngine.o: $(KERNEL_DIR)/uzeboxVideoEngine.c
 	$(CC) $(INCLUDES) $(CFLAGS) -c  $<
 
-mmc.o: $(KERNEL_DIR)/petitfatfs/mmc.c
+diskio.o: $(KERNEL_DIR)/petitfatfs/diskio.c
 	$(CC) $(INCLUDES) $(CFLAGS) -c  $<
 
 pff.o: $(KERNEL_DIR)/petitfatfs/pff.c
@@ -96,7 +96,7 @@ $(TARGET): $(OBJECTS)
 	avr-objdump -h -S $< > $@
 
 %.uze: $(TARGET)
-	-./packrom $(GAME).hex $@ $(INFO)
+	-$(UZEBIN_DIR)packrom $(GAME).hex $@ $(INFO)
 
 UNAME := $(shell sh -c 'uname -s 2>/dev/null || echo not')
 AVRSIZEFLAGS := -A ${TARGET}

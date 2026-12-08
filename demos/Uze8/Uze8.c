@@ -150,7 +150,7 @@ int main() {
 					usPrint(12, 7, PSTR("Press Up/Down"));
 				} else {
 					//Clear RAM
-					for (int i = 0; i <= sizeof(memory); ++i)
+					for (int i = 0; i < sizeof(memory); ++i)
 						memory[i] = 0;
 					
 					//Load ROM

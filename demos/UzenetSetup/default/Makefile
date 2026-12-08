@@ -27,7 +27,7 @@ KERNEL_OPTIONS += -DSCREEN_TILES_H=80 -DSCREEN_TILES_V=25 -DFIRST_RENDER_LINE=28
 KERNEL_OPTIONS += -DUART_RX_BUFFER_SIZE=256 -DUART_TX_BUFFER_SIZE=128 -DUART=1 -DWIFI_DEBUG=0
 
 ## Include Directories
-INCLUDES = -I"$(KERNEL_DIR)" -I"..\customVideoMode80" -I"..\..\UzeboxPC" 
+INCLUDES = -I"$(KERNEL_DIR)" -I"../customVideoMode80" -I"../../UzeboxPC" 
 
 ## Options common to compile, link and assembly rules
 COMMON = -mmcu=$(MCU)
@@ -85,10 +85,10 @@ uzeboxVideoEngine.o: $(KERNEL_DIR)/uzeboxVideoEngine.c
 keyboard.o: $(KERNEL_DIR)/keyboard.c
 	$(CC) $(INCLUDES) $(CFLAGS) -c  $<
 	
-uzenet.o: $(KERNEL_DIR)/uzenet.c
+uzenet.o: ../../UzeboxPC/uzenet.c
 	$(CC) $(INCLUDES) $(CFLAGS) -c  $<
 
-terminal.o: ../../UzenetDemo/terminal.c
+terminal.o: ../../UzeboxPC/terminal.c
 	$(CC) $(INCLUDES) $(CFLAGS) -c  $<
 
 uzenet_setup.o: ../uzenet_setup.c

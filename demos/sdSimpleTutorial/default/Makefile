@@ -54,8 +54,7 @@ LINKONLYOBJECTS =
 INCLUDES = -I"$(KERNEL_DIR)" 
 
 ## Build
-##all: $(TARGET) $(GAME).hex $(GAME).eep $(GAME).lss $(GAME).uze size
-all: $(TARGET) $(GAME).hex $(GAME).eep $(GAME).lss size
+all: $(TARGET) $(GAME).hex $(GAME).eep $(GAME).lss $(GAME).uze size
 
 ## Compile Kernel files
 uzeboxVideoEngineCore.o: $(KERNEL_DIR)/uzeboxVideoEngineCore.s
@@ -93,8 +92,8 @@ $(TARGET): $(OBJECTS)
 %.lss: $(TARGET)
 	avr-objdump -h -S $< > $@
 
-##%.uze: $(TARGET)
-##	-$(UZEBIN_DIR)packrom $(GAME).hex $@ $(INFO)
+%.uze: $(GAME).hex
+	$(UZEBIN_DIR)packrom $(GAME).hex $@ $(INFO)
 
 ##UNAME := $(shell sh -c 'uname -s 2>/dev/null || echo not')
 AVRSIZEFLAGS := -A ${TARGET}
